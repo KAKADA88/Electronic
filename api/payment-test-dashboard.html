@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Flow Test Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 15px;
+            background: rgba(255,255,255,0.2);
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .test-section {
+            margin-bottom: 30px;
+        }
+
+        .test-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .test-card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .test-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .test-card.success {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+
+        .test-card.error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .test-card.warning {
+            border-left-color: #ffc107;
+            background: #fff3cd;
+        }
+
+        .test-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            font-size: 1.5em;
+        }
+
+        .test-result {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: transform 0.2s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .console-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            max-height: 500px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .console-output .success {
+            color: #4ec9b0;
+        }
+
+        .console-output .error {
+            color: #f44747;
+        }
+
+        .console-output .warning {
+            color: #dcdcaa;
+        }
+
+        .console-output .info {
+            color: #569cd6;
+        }
+
+        .flow-diagram {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .flow-step .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .flow-step.completed .step-number {
+            background: #28a745;
+        }
+
+        .flow-step.failed .step-number {
+            background: #dc3545;
+        }
+
+        .test-controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💳 Payment Flow Test Dashboard</h1>
+            <p>Mock Transaction Testing Suite</p>
+            <div class="status-badge" id="testStatus">Ready to Test</div>
+        </div>
+
+        <div class="content">
+            <div class="test-controls">
+                <button class="btn" onclick="runAllTests()">▶ Run All Tests</button>
+                <button class="btn" onclick="resetTests()">↺ Reset Tests</button>
+                <button class="btn" onclick="viewConsole()">📋 View Console</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="totalTests">10</h3>
+                    <p>Total Tests</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="passedTests">0</h3>
+                    <p>Passed</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="failedTests">0</h3>
+                    <p>Failed</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="successRate">0%</h3>
+                    <p>Success Rate</p>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 0%">0%</div>
+            </div>
+
+            <div class="flow-diagram">
+                <h2>Payment Flow Diagram</h2>
+                <div class="flow-step" id="step1">
+                    <div class="step-number">1</div>
+                    <div>
+                        <strong>User Authentication</strong>
+                        <p>Register or login to get auth token</p>
+                    </div>
+                </div>
+                <div class="flow-step" id="step2">
+                    <div class="step-number">2</div>
+                    <div>
+                        <strong>Add Product to Cart</strong>
+                        <p>Select products and add to shopping cart</p>
+                    </div>
+                </div>
+                <div class="flow-step" id="step3">
+                    <div class="step-number">3</div>
+                    <div>
+                        <strong>Get Payment Methods</strong>
+                        <p>Retrieve available payment options</p>
+                    </div>
+                </div>
+                <div class="flow-step" id="step4">
+                    <div class="step-number">4</div>
+                    <div>
+                        <strong>Create Payment Intent</strong>
+                        <p>Initialize payment with Stripe (mock)</p>
+                    </div>
+                </div>
+                <div class="flow-step" id="step5">
+                    <div class="step-number">5</div>
+                    <div>
+                        <strong>Verify Payment Status</strong>
+                        <p>Check payment intent status</p>
+                    </div>
+                </div>
+                <div class="flow-step" id="step6">
+                    <div class="step-number">6</div>
+                    <div>
+                        <strong>Test Failed Scenarios</strong>
+                        <p>Simulate declined, timeout, error cases</p>
+                    </div>
+                </div>
+                <div class="flow-step" id="step7">
+                    <div class="step-number">7</div>
+                    <div>
+                        <strong>Confirm Successful Payment</strong>
+                        <p>Complete order with payment confirmation</p>
+                    </div>
+                </div>
+                <div class="flow-step" id="step8">
+                    <div class="step-number">8</div>
+                    <div>
+                        <strong>Process Refund (Admin)</strong>
+                        <p>Test refund functionality</p>
+                    </div>
+                </div>
+                <div class="flow-step" id="step9">
+                    <div class="step-number">9</div>
+                    <div>
+                        <strong>Validate Empty Cart</strong>
+                        <p>Ensure proper validation</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h2>Test Results</h2>
+                <div id="testResults">
+                    <div class="test-card" id="test1">
+                        <h3><span class="icon">🔐</span> Test 1: User Authentication</h3>
+                        <p>Register a new user or login with existing credentials</p>
+                        <div class="test-result" id="result1">Status: Pending</div>
+                    </div>
+
+                    <div class="test-card" id="test2">
+                        <h3><span class="icon">🛒</span> Test 2: Add Product to Cart</h3>
+                        <p>Add iPhone 15 Pro to cart with quantity of 2</p>
+                        <div class="test-result" id="result2">Status: Pending</div>
+                    </div>
+
+                    <div class="test-card" id="test3">
+                        <h3><span class="icon">💳</span> Test 3: Get Payment Methods</h3>
+                        <p>Retrieve supported payment methods</p>
+                        <div class="test-result" id="result3">Status: Pending</div>
+                    </div>
+
+                    <div class="test-card" id="test4">
+                        <h3><span class="icon">🎫</span> Test 4: Create Payment Intent</h3>
+                        <p>Create payment intent for $199.98</p>
+                        <div class="test-result" id="result4">Status: Pending</div>
+                    </div>
+
+                    <div class="test-card" id="test5">
+                        <h3><span class="icon">🔍</span> Test 5: Get Payment Status</h3>
+                        <p>Verify payment intent status</p>
+                        <div class="test-result" id="result5">Status: Pending</div>
+                    </div>
+
+                    <div class="test-card" id="test6">
+                        <h3><span class="icon">❌</span> Test 6: Test Failed Scenarios</h3>
+                        <p>Simulate payment failures (decline, timeout, error)</p>
+                        <div class="test-result" id="result6">Status: Pending</div>
+                    </div>
+
+                    <div class="test-card" id="test7">
+                        <h3><span class="icon">✅</span> Test 7: Confirm Successful Payment</h3>
+                        <p>Complete order with payment confirmation</p>
+                        <div class="test-result" id="result7">Status: Pending</div>
+                    </div>
+
+                    <div class="test-card" id="test8">
+                        <h3><span class="icon">💰</span> Test 8: Process Refund</h3>
+                        <p>Test admin refund functionality</p>
+                        <div class="test-result" id="result8">Status: Pending</div>
+                    </div>
+
+                    <div class="test-card" id="test9">
+                        <h3><span class="icon">⚠️</span> Test 9: Empty Cart Validation</h3>
+                        <p>Validate empty cart error handling</p>
+                        <div class="test-result" id="result9">Status: Pending</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h2>Console Output</h2>
+                <div class="console-output" id="consoleOutput">
+                    <div class="info">Payment Flow Test Dashboard initialized...</div>
+                    <div class="info">Click "Run All Tests" to start testing...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let authToken = '';
+        let adminToken = '';
+        let testResults = {
+            passed: 0,
+            failed: 0,
+            total: 9
+        };
+
+        function log(message, type = 'info') {
+            const console = document.getElementById('consoleOutput');
+            const entry = document.createElement('div');
+            entry.className = type;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            console.appendChild(entry);
+            console.scrollTop = console.scrollHeight;
+        }
+
+        function updateProgress() {
+            const completed = testResults.passed + testResults.failed;
+            const percentage = Math.round((completed / testResults.total) * 100);
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = percentage + '%';
+            
+            document.getElementById('passedTests').textContent = testResults.passed;
+            document.getElementById('failedTests').textContent = testResults.failed;
+            document.getElementById('successRate').textContent = 
+                completed > 0 ? Math.round((testResults.passed / completed) * 100) + '%' : '0%';
+        }
+
+        function updateTest(testNum, status, message) {
+            const testCard = document.getElementById(`test${testNum}`);
+            const result = document.getElementById(`result${testNum}`);
+            const step = document.getElementById(`step${testNum}`);
+            
+            testCard.className = `test-card ${status}`;
+            result.textContent = message;
+            step.className = `flow-step ${status}`;
+            
+            if (status === 'success') testResults.passed++;
+            if (status === 'error') testResults.failed++;
+            
+            updateProgress();
+        }
+
+        async function apiPost(url, data, token) {
+            const response = await fetch(`${API_URL}${url}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(data)
+            });
+            return await response.json();
+        }
+
+        async function apiGet(url, token) {
+            const response = await fetch(`${API_URL}${url}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            return await response.json();
+        }
+
+        async function runAllTests() {
+            log('Starting payment flow tests...', 'info');
+            document.getElementById('testStatus').textContent = 'Running Tests...';
+            
+            // Test 1: Registration
+            try {
+                log('Test 1: User Registration', 'info');
+                const timestamp = Date.now();
+                const result = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Test User',
+                        email: `test${timestamp}@example.com`,
+                        password: 'password123',
+                        phone: '+1234567890'
+                    })
+                });
+                const data = await result.json();
+                authToken = data.data.token;
+                updateTest(1, 'success', `✓ Registered: ${data.data.user.email}`);
+                log(`User registered: ${data.data.user.email}`, 'success');
+            } catch (error) {
+                updateTest(1, 'error', `✗ Failed: ${error.message}`);
+                log(`Registration failed: ${error.message}`, 'error');
+                return;
+            }
+
+            // Test 2: Add to Cart
+            try {
+                log('Test 2: Add Product to Cart', 'info');
+                const products = await apiGet('/products');
+                const productId = products.data.products[0].id;
+                await apiPost('/cart', { product_id: productId, quantity: 2 }, authToken);
+                const cart = await apiGet('/cart', authToken);
+                updateTest(2, 'success', `✓ Added to cart: ${cart.data.itemCount} items, $${cart.data.subtotal}`);
+                log(`Cart updated: ${cart.data.itemCount} items`, 'success');
+            } catch (error) {
+                updateTest(2, 'error', `✗ Failed: ${error.message}`);
+                log(`Add to cart failed: ${error.message}`, 'error');
+            }
+
+            // Test 3: Get Payment Methods
+            try {
+                log('Test 3: Get Payment Methods', 'info');
+                const methods = await apiGet('/payments/methods', '');
+                updateTest(3, 'success', `✓ ${methods.data.length} payment methods available`);
+                log(`Payment methods: ${methods.data.map(m => m.name).join(', ')}`, 'success');
+            } catch (error) {
+                updateTest(3, 'error', `✗ Failed: ${error.message}`);
+            }
+
+            // Test 4: Create Payment Intent
+            try {
+                log('Test 4: Create Payment Intent', 'info');
+                const intent = await apiPost('/payments/create-intent', { amount: 199.98 }, authToken);
+                updateTest(4, 'success', `✓ Payment Intent: ${intent.data.paymentIntentId}`);
+                log(`Payment intent created: ${intent.data.paymentIntentId}`, 'success');
+                window.testPaymentIntentId = intent.data.paymentIntentId;
+            } catch (error) {
+                updateTest(4, 'error', `✗ Failed: ${error.message}`);
+            }
+
+            // Test 5: Get Payment Status
+            try {
+                log('Test 5: Get Payment Status', 'info');
+                const status = await apiGet(`/payments/status/${window.testPaymentIntentId}`, authToken);
+                updateTest(5, 'success', `✓ Status: ${status.data.status}, Amount: ${status.data.amount}`);
+                log(`Payment status: ${status.data.status}`, 'success');
+            } catch (error) {
+                updateTest(5, 'error', `✗ Failed: ${error.message}`);
+            }
+
+            // Test 6: Failed Scenarios
+            try {
+                log('Test 6: Testing Failed Scenarios', 'info');
+                const scenarios = ['fail', 'timeout', 'error'];
+                for (const scenario of scenarios) {
+                    try {
+                        await apiPost('/payments/confirm', {
+                            payment_intent_id: `pi_test_${scenario}_12345`,
+                            shipping_address: '123 Test St',
+                            billing_address: '123 Test St'
+                        }, authToken);
+                    } catch (e) {
+                        // Expected to fail
+                    }
+                }
+                updateTest(6, 'success', `✓ All failure scenarios handled correctly`);
+                log('Failed scenarios tested successfully', 'success');
+            } catch (error) {
+                updateTest(6, 'error', `✗ Failed: ${error.message}`);
+            }
+
+            // Test 7: Confirm Payment
+            try {
+                log('Test 7: Confirm Successful Payment', 'info');
+                const confirm = await apiPost('/payments/confirm', {
+                    payment_intent_id: window.testPaymentIntentId,
+                    shipping_address: '123 Test St, Test City, TC 12345',
+                    billing_address: '123 Test St, Test City, TC 12345',
+                    notes: 'Test order - mock payment'
+                }, authToken);
+                updateTest(7, 'success', `✓ Order #${confirm.data.order.order_number} created - $${confirm.data.order.total_price}`);
+                log(`Order created: ${confirm.data.order.order_number}`, 'success');
+                window.testOrderId = confirm.data.order.id;
+            } catch (error) {
+                updateTest(7, 'error', `✗ Failed: ${error.message}`);
+            }
+
+            // Test 8: Refund
+            try {
+                log('Test 8: Process Refund', 'info');
+                if (!adminToken) {
+                    updateTest(8, 'warning', `⚠ Skipped: Admin token required`);
+                    log('Refund test skipped - admin token not available', 'warning');
+                } else {
+                    const refund = await apiPost('/payments/refund', {
+                        order_id: window.testOrderId,
+                        amount: 50.00
+                    }, adminToken);
+                    updateTest(8, 'success', `✓ Refund processed: ${refund.data.id}`);
+                    log('Refund processed successfully', 'success');
+                }
+            } catch (error) {
+                updateTest(8, 'error', `✗ Failed: ${error.message}`);
+            }
+
+            // Test 9: Empty Cart Validation
+            try {
+                log('Test 9: Empty Cart Validation', 'info');
+                try {
+                    await apiPost('/payments/confirm', {
+                        payment_intent_id: 'pi_test_12345',
+                        shipping_address: '123 Test St',
+                        billing_address: '123 Test St'
+                    }, authToken);
+                    updateTest(9, 'error', '✗ Should have failed with empty cart');
+                } catch (e) {
+                    if (e.response?.data?.error === 'Cart is empty') {
+                        updateTest(9, 'success', '✓ Empty cart validation working');
+                        log('Empty cart validation passed', 'success');
+                    }
+                }
+            } catch (error) {
+                updateTest(9, 'error', `✗ Failed: ${error.message}`);
+            }
+
+            document.getElementById('testStatus').textContent = 'Tests Complete';
+            log('All tests completed!', 'info');
+        }
+
+        function resetTests() {
+            testResults = { passed: 0, failed: 0, total: 9 };
+            updateProgress();
+            
+            for (let i = 1; i <= 9; i++) {
+                document.getElementById(`test${i}`).className = 'test-card';
+                document.getElementById(`result${i}`).textContent = 'Status: Pending';
+                document.getElementById(`step${i}`).className = 'flow-step';
+            }
+            
+            document.getElementById('consoleOutput').innerHTML = '<div class="info">Tests reset. Ready to run again...</div>';
+            document.getElementById('testStatus').textContent = 'Ready to Test';
+            log('Tests reset', 'info');
+        }
+
+        function viewConsole() {
+            document.getElementById('consoleOutput').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>

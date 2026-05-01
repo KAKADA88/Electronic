@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Testing Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .status-bar {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #dc3545;
+        }
+        
+        .status-dot.online {
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .section {
+            margin: 30px 0;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        
+        .endpoint-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .endpoint-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .endpoint-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .method {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .method.get { background: #61affe; color: white; }
+        .method.post { background: #49cc90; color: white; }
+        .method.put { background: #fca130; color: white; }
+        .method.delete { background: #f93e3e; color: white; }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .output {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .input-group {
+            margin: 15px 0;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .input-group textarea {
+            font-family: 'Courier New', monospace;
+            min-height: 100px;
+        }
+        
+        .token-display {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            word-break: break-all;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-weight: bold;
+            color: #666;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 API Testing Dashboard</h1>
+            <p>Electronic Online Shop - REST API</p>
+        </div>
+        
+        <div class="content">
+            <div class="status-bar">
+                <div class="status-indicator">
+                    <div class="status-dot" id="statusDot"></div>
+                    <span id="statusText">Checking API status...</span>
+                </div>
+                <button class="btn btn-primary" onclick="checkHealth()">🔄 Refresh Status</button>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('auth')">🔐 Auth</button>
+                <button class="tab" onclick="switchTab('products')">🛍️ Products</button>
+                <button class="tab" onclick="switchTab('cart')">🛒 Cart</button>
+                <button class="tab" onclick="switchTab('orders')">📦 Orders</button>
+            </div>
+            
+            <!-- Auth Tab -->
+            <div id="auth" class="tab-content active">
+                <h2>Authentication</h2>
+                
+                <div class="endpoint-grid">
+                    <div class="endpoint-card">
+                        <h3><span class="method post">POST</span> Register</h3>
+                        <p>Create a new user account</p>
+                        <button class="btn btn-success" onclick="testRegister()">Test Register</button>
+                    </div>
+                    
+                    <div class="endpoint-card">
+                        <h3><span class="method post">POST</span> Login</h3>
+                        <p>Login and get JWT token</p>
+                        <button class="btn btn-success" onclick="testLogin()">Test Login</button>
+                    </div>
+                    
+                    <div class="endpoint-card">
+                        <h3><span class="method get">GET</span> Profile</h3>
+                        <p>Get user profile (requires token)</p>
+                        <button class="btn btn-primary" onclick="testProfile()">Test Profile</button>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>JWT Token (auto-saved after login):</label>
+                    <div class="token-display" id="tokenDisplay">No token yet. Login first.</div>
+                </div>
+            </div>
+            
+            <!-- Products Tab -->
+            <div id="products" class="tab-content">
+                <h2>Products</h2>
+                
+                <div class="endpoint-grid">
+                    <div class="endpoint-card">
+                        <h3><span class="method get">GET</span> All Products</h3>
+                        <p>Get all products with filters</p>
+                        <button class="btn btn-primary" onclick="testGetProducts()">Get Products</button>
+                    </div>
+                    
+                    <div class="endpoint-card">
+                        <h3><span class="method get">GET</span> Featured</h3>
+                        <p>Get featured products</p>
+                        <button class="btn btn-primary" onclick="testFeatured()">Get Featured</button>
+                    </div>
+                    
+                    <div class="endpoint-card">
+                        <h3><span class="method get">GET</span> Single Product</h3>
+                        <p>Get product by ID</p>
+                        <button class="btn btn-primary" onclick="testSingleProduct()">Get Product #1</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Cart Tab -->
+            <div id="cart" class="tab-content">
+                <h2>Shopping Cart (Requires Login)</h2>
+                
+                <div class="endpoint-grid">
+                    <div class="endpoint-card">
+                        <h3><span class="method get">GET</span> Cart</h3>
+                        <p>View cart items</p>
+                        <button class="btn btn-primary" onclick="testGetCart()">View Cart</button>
+                    </div>
+                    
+                    <div class="endpoint-card">
+                        <h3><span class="method post">POST</span> Add to Cart</h3>
+                        <p>Add product to cart</p>
+                        <button class="btn btn-success" onclick="testAddToCart()">Add Product</button>
+                    </div>
+                    
+                    <div class="endpoint-card">
+                        <h3><span class="method delete">DELETE</span> Clear Cart</h3>
+                        <p>Remove all items</p>
+                        <button class="btn btn-warning" onclick="testClearCart()">Clear Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Orders Tab -->
+            <div id="orders" class="tab-content">
+                <h2>Orders (Requires Login)</h2>
+                
+                <div class="endpoint-grid">
+                    <div class="endpoint-card">
+                        <h3><span class="method get">GET</span> My Orders</h3>
+                        <p>View order history</p>
+                        <button class="btn btn-primary" onclick="testGetOrders()">Get Orders</button>
+                    </div>
+                    
+                    <div class="endpoint-card">
+                        <h3><span class="method post">POST</span> Checkout</h3>
+                        <p>Create order from cart</p>
+                        <button class="btn btn-success" onclick="testCheckout()">Checkout</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Output Section -->
+            <div class="section">
+                <h2>📤 Response Output</h2>
+                <div class="output" id="output">Click any button above to test the API...</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let authToken = localStorage.getItem('api_token') || '';
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            checkHealth();
+            if (authToken) {
+                document.getElementById('tokenDisplay').textContent = authToken;
+            }
+        });
+        
+        // Check API Health
+        async function checkHealth() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                
+                document.getElementById('statusDot').classList.add('online');
+                document.getElementById('statusText').textContent = 'API is Online ✓';
+                
+                displayOutput('Health Check:', data);
+            } catch (error) {
+                document.getElementById('statusDot').classList.remove('online');
+                document.getElementById('statusText').textContent = 'API is Offline ✗';
+                
+                displayOutput('Error:', {
+                    message: 'Cannot connect to API',
+                    solution: 'Run: cd api && npm start',
+                    error: error.message
+                });
+            }
+        }
+        
+        // Test Register
+        async function testRegister() {
+            const response = await fetch(`${API_URL}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: 'Test User',
+                    email: 'test' + Date.now() + '@example.com',
+                    password: 'password123'
+                })
+            });
+            
+            const data = await response.json();
+            displayOutput('Register:', data);
+        }
+        
+        // Test Login
+        async function testLogin() {
+            const email = prompt('Enter email:', 'testcustomer@example.com');
+            const password = prompt('Enter password:', 'test123456');
+            
+            if (!email || !password) return;
+            
+            const response = await fetch(`${API_URL}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            
+            const data = await response.json();
+            
+            if (data.token) {
+                authToken = data.token;
+                localStorage.setItem('api_token', authToken);
+                document.getElementById('tokenDisplay').textContent = authToken;
+            }
+            
+            displayOutput('Login:', data);
+        }
+        
+        // Test Profile
+        async function testProfile() {
+            if (!authToken) {
+                alert('Please login first!');
+                return;
+            }
+            
+            const response = await fetch(`${API_URL}/auth/profile`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            
+            const data = await response.json();
+            displayOutput('Profile:', data);
+        }
+        
+        // Test Get Products
+        async function testGetProducts() {
+            const response = await fetch(`${API_URL}/products`);
+            const data = await response.json();
+            displayOutput('Products:', data);
+        }
+        
+        // Test Featured Products
+        async function testFeatured() {
+            const response = await fetch(`${API_URL}/products/featured`);
+            const data = await response.json();
+            displayOutput('Featured Products:', data);
+        }
+        
+        // Test Single Product
+        async function testSingleProduct() {
+            const response = await fetch(`${API_URL}/products/1`);
+            const data = await response.json();
+            displayOutput('Product Details:', data);
+        }
+        
+        // Test Get Cart
+        async function testGetCart() {
+            if (!authToken) {
+                alert('Please login first!');
+                return;
+            }
+            
+            const response = await fetch(`${API_URL}/cart`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            
+            const data = await response.json();
+            displayOutput('Cart:', data);
+        }
+        
+        // Test Add to Cart
+        async function testAddToCart() {
+            if (!authToken) {
+                alert('Please login first!');
+                return;
+            }
+            
+            const productId = prompt('Enter Product ID:', '1');
+            const quantity = prompt('Enter Quantity:', '1');
+            
+            const response = await fetch(`${API_URL}/cart`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({
+                    productId: parseInt(productId),
+                    quantity: parseInt(quantity)
+                })
+            });
+            
+            const data = await response.json();
+            displayOutput('Add to Cart:', data);
+        }
+        
+        // Test Clear Cart
+        async function testClearCart() {
+            if (!authToken) {
+                alert('Please login first!');
+                return;
+            }
+            
+            const response = await fetch(`${API_URL}/cart`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            
+            const data = await response.json();
+            displayOutput('Clear Cart:', data);
+        }
+        
+        // Test Get Orders
+        async function testGetOrders() {
+            if (!authToken) {
+                alert('Please login first!');
+                return;
+            }
+            
+            const response = await fetch(`${API_URL}/orders`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            
+            const data = await response.json();
+            displayOutput('Orders:', data);
+        }
+        
+        // Test Checkout
+        async function testCheckout() {
+            if (!authToken) {
+                alert('Please login first!');
+                return;
+            }
+            
+            const address = prompt('Enter Shipping Address:', '123 Main St, City');
+            
+            const response = await fetch(`${API_URL}/orders/checkout`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({
+                    shippingAddress: address,
+                    paymentMethod: 'credit_card'
+                })
+            });
+            
+            const data = await response.json();
+            displayOutput('Checkout:', data);
+        }
+        
+        // Display Output
+        function displayOutput(title, data) {
+            const output = document.getElementById('output');
+            output.textContent = `${title}\n\n${JSON.stringify(data, null, 2)}`;
+        }
+        
+        // Switch Tabs
+        function switchTab(tabName) {
+            // Update tabs
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+        }
+    </script>
+</body>
+</html>

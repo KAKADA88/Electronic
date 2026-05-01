@@ -1,0 +1,10 @@
+{
+  "models": [
+    {
+      "title": "Llama3 Local",
+      "provider": "ollama",
+      "model": "llama3",
+      "baseUrl": "http://localhost:11434"
+    }
+  ]
+}
